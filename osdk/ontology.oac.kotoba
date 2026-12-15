@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-kor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.iso3166kormarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-kor")
+  (:iri-base "https://itonami.cloud/ns/iso3166-kor-market-entry-compliance#")
+
+  (class :iso3166-kor-market-entry-compliance/StatuteRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/iso3Code :iso3166-kor-market-entry-compliance/statuteTitle :iso3166-kor-market-entry-compliance/sourceUrl :iso3166-kor-market-entry-compliance/retrievedAt :iso3166-kor-market-entry-compliance/summaryText :iso3166-kor-market-entry-compliance/specBasisVerified])
+    (:invariant "specBasisVerified == true implies sourceUrl is non-empty AND retrievedAt is non-null")
+    (:meaning "Enforces that every StatuteRecord must have a sourceUrl that was actually fetched and read on retrievedAt; entries without spec-basis must n"))
+
+  (class :iso3166-kor-market-entry-compliance/CultureCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/iso3Code :iso3166-kor-market-entry-compliance/category :iso3166-kor-market-entry-compliance/itemName :iso3166-kor-market-entry-compliance/sourceUrl :iso3166-kor-market-entry-compliance/retrievedAt :iso3166-kor-market-entry-compliance/summaryText])
+    (:invariant "specBasisVerified == true implies sourceUrl is non-empty AND retrievedAt is non-null")
+    (:meaning "Enforces that every CultureCatalogEntry must have a sourceUrl that was actually fetched and read on retrievedAt; items not in culture.facts/"))
+
+  (class :iso3166-kor-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/phaseName :iso3166-kor-market-entry-compliance/phaseOrder :iso3166-kor-market-entry-compliance/isCompleted :iso3166-kor-market-entry-compliance/completedAt :iso3166-kor-market-entry-compliance/governorStatus])
+    (:invariant "For any two phases A and B of the same RegistryRecord: A.phaseOrder < B.phaseOrder implies A.isCompleted == true when B.isCompleted == true")
+    (:meaning "Ensures market-entry phases are strictly ordered and that no phase is marked completed before its predecessor."))
+
+  (class :iso3166-kor-market-entry-compliance/RegistryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/registrationNumber :iso3166-kor-market-entry-compliance/entityName :iso3166-kor-market-entry-compliance/iso3Code :iso3166-kor-market-entry-compliance/registeredAt :iso3166-kor-market-entry-compliance/isActive])
+    (:invariant "isEnforcing == true implies lastEnforcementAt is non-null AND contractVersion is non-empty")
+    (:meaning "Ensures the ComplianceGovernor enforces contracts consistently across all statute, culture, and registry records it governs."))
+
+  (class :iso3166-kor-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/governorName :iso3166-kor-market-entry-compliance/iso3Code :iso3166-kor-market-entry-compliance/contractVersion :iso3166-kor-market-entry-compliance/lastEnforcementAt :iso3166-kor-market-entry-compliance/isEnforcing])
+    (:invariant "auditPassed == true implies contentHash is non-empty AND fetchedAt is non-null")
+    (:meaning "Ensures that a ProvenanceAudit record is only created when a source URL was actually fetched, with a verifiable content hash."))
+
+  (class :iso3166-kor-market-entry-compliance/ProvenanceAudit
+    (:extends [:kotoba/Resource])
+    (:implements [:iso3166-kor-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :iso3166-kor-market-entry-compliance/entityId)
+    (:required [:iso3166-kor-market-entry-compliance/entityId :iso3166-kor-market-entry-compliance/targetEntryId :iso3166-kor-market-entry-compliance/sourceUrl :iso3166-kor-market-entry-compliance/fetchedAt :iso3166-kor-market-entry-compliance/contentHash :iso3166-kor-market-entry-compliance/auditPassed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An audit record verifying that a catalog entry (statute or culture) was sourced from a URL that was actually fetched and read."))
+
+  (relation :iso3166-kor-market-entry-compliance/statuteBelongsToCountry
+    (:from :iso3166-kor-market-entry-compliance/StatuteRecord)
+    (:to :iso3166-kor-market-entry-compliance/ComplianceGovernor)
+    (:foreign-key :iso3166-kor-market-entry-compliance/entityId))
+
+  (relation :iso3166-kor-market-entry-compliance/cultureEntryBelongsToCountry
+    (:from :iso3166-kor-market-entry-compliance/CultureCatalogEntry)
+    (:to :iso3166-kor-market-entry-compliance/ComplianceGovernor)
+    (:foreign-key :iso3166-kor-market-entry-compliance/entityId))
+
+  (relation :iso3166-kor-market-entry-compliance/registryRecordHasPhases
+    (:from :iso3166-kor-market-entry-compliance/RegistryRecord)
+    (:to :iso3166-kor-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :iso3166-kor-market-entry-compliance/entityId))
+
+  (relation :iso3166-kor-market-entry-compliance/provenanceAuditCoversEntry
+    (:from :iso3166-kor-market-entry-compliance/ProvenanceAudit)
+    (:to :iso3166-kor-market-entry-compliance/StatuteRecord)
+    (:foreign-key :iso3166-kor-market-entry-compliance/entityId))
+
+  (relation :iso3166-kor-market-entry-compliance/provenanceAuditCoversCultureEntry
+    (:from :iso3166-kor-market-entry-compliance/ProvenanceAudit)
+    (:to :iso3166-kor-market-entry-compliance/CultureCatalogEntry)
+    (:foreign-key :iso3166-kor-market-entry-compliance/entityId))
+
+  (action :iso3166-kor-market-entry-compliance/verify-statute-provenance
+    (:target :iso3166-kor-market-entry-compliance/StatuteRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Fetches the cited source URL for a statute record, verifies content integrity, and sets specBasisVerified to true only if the source was actually fetched and read."))
+
+  (action :iso3166-kor-market-entry-compliance/verify-culture-provenance
+    (:target :iso3166-kor-market-entry-compliance/CultureCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Fetches the cited source URL for a culture catalog entry, verifies content integrity, and sets specBasisVerified to true only if the source was actually fetched and read."))
+
+  (action :iso3166-kor-market-entry-compliance/advance-market-entry-phase
+    (:target :iso3166-kor-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks the current market-entry phase as completed and transitions to the next phase in the workflow, updating the governor contract status."))
+
+  (action :iso3166-kor-market-entry-compliance/register-market-entry-entity
+    (:target :iso3166-kor-market-entry-compliance/RegistryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new registry record for a public-sector procurement participant, assigning a registration number and initializing the phase workflow."))
+
+  (action :iso3166-kor-market-entry-compliance/run-provenance-audit
+    (:target :iso3166-kor-market-entry-compliance/ProvenanceAudit)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a provenance audit for a catalog entry by fetching the source URL, computing a content hash, and recording the audit result."))
+
+  (action :iso3166-kor-market-entry-compliance/deactivate-registry-record
+    (:target :iso3166-kor-market-entry-compliance/RegistryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a registry record, halting further market-entry phase progression for the entity."))
+
+)

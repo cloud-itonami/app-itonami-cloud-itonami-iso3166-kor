@@ -1,23 +1,16 @@
-export {
-  advanceMarketEntryPhase,
-  deactivateRegistryRecord,
-  registerMarketEntryEntity,
-  runProvenanceAudit,
-  verifyCultureProvenance,
-  verifyStatuteProvenance,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ComplianceGovernor,
-  CultureCatalogEntry,
-  MarketEntryPhase,
-  ProvenanceAudit,
-  RegistryRecord,
-  StatuteRecord,
+  RepositoryAnchor,
+  Iso3166KorConceptNode,
+  Iso3166KorCrosswalkEdge,
+  Iso3166KorReceipt,
+  Iso3166KorSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

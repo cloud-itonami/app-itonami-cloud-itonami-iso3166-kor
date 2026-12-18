@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-kor" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166kormarketentrycompliance" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166kor" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166Kor" as const;
-export const ONTOLOGY_DISPLAY_NAME = "South Korea Market-Entry & Procurement Compliance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Governs the public-sector market-entry, statute, and regional-culture catalog for South Korea (ISO3166 KOR), ensuring every catalog entry carries verified provenance and spec-basis before publication." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/iso3166-kor-market-entry-compliance-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-KOR Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-KOR: cloud-itonami-iso3166-kor" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166KorToRepositoryAnchor",
+    "fromObject": "Iso3166KorSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166KorToCanonicalParent",
+    "fromObject": "Iso3166KorSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-kor-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "StatuteRecord": "entityId",
-  "CultureCatalogEntry": "entityId",
-  "MarketEntryPhase": "entityId",
-  "RegistryRecord": "entityId",
-  "ComplianceGovernor": "entityId",
-  "ProvenanceAudit": "entityId"
+  "Iso3166KorSchemeEntry": "schemeEntryId",
+  "Iso3166KorConceptNode": "conceptNodeId",
+  "Iso3166KorCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166KorReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-statute-provenance": {
-    "objectType": "StatuteRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166KorSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "verify-culture-provenance": {
-    "objectType": "CultureCatalogEntry",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Iso3166KorConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "advance-market-entry-phase": {
-    "objectType": "MarketEntryPhase",
-    "primaryKey": "entityId"
-  },
-  "register-market-entry-entity": {
-    "objectType": "RegistryRecord",
-    "primaryKey": "entityId"
-  },
-  "run-provenance-audit": {
-    "objectType": "ProvenanceAudit",
-    "primaryKey": "entityId"
-  },
-  "deactivate-registry-record": {
-    "objectType": "RegistryRecord",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166KorCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
